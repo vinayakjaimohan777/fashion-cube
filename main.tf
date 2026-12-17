@@ -107,4 +107,17 @@ import {
   id = "sg-0efa9e3536bf15d2f"
 }
 
+resource "aws_iam_instance_profile" "ec2_profile" {
+  name = "FashionCubeEC2Role"
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = all
+  }
+}
+
+import {
+  to = aws_iam_instance_profile.ec2_profile
+  id = "FashionCubeEC2Role"
+}
 
