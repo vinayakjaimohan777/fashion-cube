@@ -14,20 +14,80 @@ provider "aws" {
   region = "us-east-1"
 }
 
+# Fetch existing EC2 configuration
+data "aws_instance" "existing" {
+  instance_id = "i-01f5802d7e8c82b2c"
+}
+
+# Fetch existing IAM roles
+data "aws_iam_role" "ec2_existing" {
+  name = "FashionCubeEC2Role"
+}
+
+data "aws_iam_role" "github_existing" {
+  name = "GitHubActionsECRRole"
+}
+
 # Existing ECR repository
 resource "aws_ecr_repository" "fashion_cube" {
   name = "product-api"
 
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = all
+  }
+}
+
+# Existing EC2 instance
+resource "aws_instance" "fashion_cube" {
+  ami           = data.aws_instance.existing.ami
+  instance_type = data.aws_instance.existing.instance_type
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = all
   }
 }
 
 # Existing EC2 IAM role
 resource "aws_iam_role" "ec2_role" {
-  name = "FashionCubeEC2Role"
+  name               = "FashionCubeEC2Role"
+  assume_role_policy = data.aws_iam_role.ec2_existing.assume_role_policy
 
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = all
   }
+}
+
+# Existing GitHub Actions IAM role
+resource "aws_iam_role" "github_actions" {
+  name               = "GitHubActionsECRRole"
+  assume_role_policy = data.aws_iam_role.github_existing.assume_role_policy
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = all
+  }
+}
+
+# Import existing resources into Terraform
+import {
+  to = aws_ecr_repository.fashion_cube
+  id = "product-api"
+}
+
+import {
+  to = aws_instance.fashion_cube
+  id = "i-01f5802d7e8c82b2c"
+}
+
+import {
+  to = aws_iam_role.ec2_role
+  id = "FashionCubeEC2Role"
+}
+
+import {
+  to = aws_iam_role.github_actions
+  id = "GitHubActionsECRRole"
 }
