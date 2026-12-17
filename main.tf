@@ -149,3 +149,16 @@ import {
   to = aws_iam_openid_connect_provider.github
   id = "arn:aws:iam::618687953624:oidc-provider/token.actions.githubusercontent.com"
 }
+resource "aws_iam_role_policy_attachment" "github_ecr_push" {
+  role       = "GitHubActionsECRRole"
+  policy_arn = "arn:aws:iam::618687953624:policy/GitHubActionsECRPushPolicy"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+import {
+  to = aws_iam_role_policy_attachment.github_ecr_push
+  id = "GitHubActionsECRRole/arn:aws:iam::618687953624:policy/GitHubActionsECRPushPolicy"
+}
