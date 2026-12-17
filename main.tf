@@ -162,3 +162,55 @@ import {
   to = aws_iam_role_policy_attachment.github_ecr_push
   id = "GitHubActionsECRRole/arn:aws:iam::618687953624:policy/GitHubActionsECRPushPolicy"
 }
+
+# SSH inbound rule
+resource "aws_vpc_security_group_ingress_rule" "ssh" {
+  security_group_id = "sg-0efa9e3536bf15d2f"
+  cidr_ipv4         = "182.75.187.238/32"
+  from_port         = 22
+  to_port           = 22
+  ip_protocol       = "tcp"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+import {
+  to = aws_vpc_security_group_ingress_rule.ssh
+  id = "sgr-0260c67f6e795f51c"
+}
+
+# HTTP inbound rule
+resource "aws_vpc_security_group_ingress_rule" "http" {
+  security_group_id = "sg-0efa9e3536bf15d2f"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 80
+  to_port           = 80
+  ip_protocol       = "tcp"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+import {
+  to = aws_vpc_security_group_ingress_rule.http
+  id = "sgr-099831fe1d80c5647"
+}
+
+# All outbound traffic
+resource "aws_vpc_security_group_egress_rule" "all_outbound" {
+  security_group_id = "sg-0efa9e3536bf15d2f"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+import {
+  to = aws_vpc_security_group_egress_rule.all_outbound
+  id = "sgr-081918edd216a1f74"
+}
