@@ -134,3 +134,16 @@ import {
   to = aws_iam_role_policy_attachment.ec2_ecr_readonly
   id = "FashionCubeEC2Role/arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
+resource "aws_iam_openid_connect_provider" "github" {
+  url = "https://token.actions.githubusercontent.com"
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = all
+  }
+}
+
+import {
+  to = aws_iam_openid_connect_provider.github
+  id = "arn:aws:iam::618687953624:oidc-provider/token.actions.githubusercontent.com"
+}
