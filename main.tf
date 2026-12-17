@@ -137,6 +137,8 @@ import {
 resource "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 
+  client_id_list = ["sts.amazonaws.com"]
+
   lifecycle {
     prevent_destroy = true
     ignore_changes  = all
