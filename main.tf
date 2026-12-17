@@ -121,3 +121,16 @@ import {
   id = "FashionCubeEC2Role"
 }
 
+resource "aws_iam_role_policy_attachment" "ec2_ecr_readonly" {
+  role       = "FashionCubeEC2Role"
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+import {
+  to = aws_iam_role_policy_attachment.ec2_ecr_readonly
+  id = "FashionCubeEC2Role/arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+}
