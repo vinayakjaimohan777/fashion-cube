@@ -91,3 +91,20 @@ import {
   to = aws_iam_role.github_actions
   id = "GitHubActionsECRRole"
 }
+
+# Existing EC2 Security Group
+resource "aws_security_group" "fashion_cube" {
+  name = "fashion-cube-sg"
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = all
+  }
+}
+
+import {
+  to = aws_security_group.fashion_cube
+  id = "sg-0efa9e3536bf15d2f"
+}
+
+
