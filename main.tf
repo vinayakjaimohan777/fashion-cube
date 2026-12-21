@@ -1,6 +1,13 @@
-
 terraform {
   required_version = ">= 1.5.0"
+
+  backend "s3" {
+    bucket       = "fashion-cube-terraform-state-618687953624"
+    key          = "fashion-cube/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 
   required_providers {
     aws = {
