@@ -221,3 +221,44 @@ import {
   to = aws_vpc_security_group_egress_rule.all_outbound
   id = "sgr-081918edd216a1f74"
 }
+
+# New EC2 instance managed by Terraform
+resource "aws_instance" "fashion_cube_new" {
+  ami                         = data.aws_instance.existing.ami
+  instance_type               = data.aws_instance.existing.instance_type
+  subnet_id                   = "subnet-0f1c796b38c1ed062"
+  associate_public_ip_address = true
+
+  vpc_security_group_ids = [
+    "sg-0efa9e3536bf15d2f"
+  ]
+
+  iam_instance_profile = aws_iam_instance_profile.ec2_profile.name
+
+  user_data = <<-EOF
+    #!/bin/bash
+    set -e
+
+    apt-get update -y
+    apt-get install -y docker.io awscli
+
+    systemctl enable docker
+    systemctl start docker
+
+    aws ecr get-login-password --region us-east-1 | docker login \
+      --username AWS \
+      --password-stdin 618687953624.dkr.ecr.us-east-1.amazonaws.com
+
+    docker pull 618687953624.dkr.ecr.us-east-1.amazonaws.com/product-api:latest
+
+    docker run -d \
+      --name fashion-cube \
+      --restart unless-stopped \
+      -p 80:80 \
+      618687953624.dkr.ecr.us-east-1.amazonaws.com/product-api:latest
+  EOF
+
+  tags = {
+    Name = "fashion-cube-terraform"
+  }
+}
